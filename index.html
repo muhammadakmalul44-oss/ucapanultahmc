@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level Up! Spesial buat Andra ✨</title>
+    
+    <!-- Mengimport Font Modern & Font bergaya Pixel Retro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&family=VT323&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* Background gradasi langit pagi Minecraft yang damai */
+            background: linear-gradient(180deg, #70b5ff 0%, #b1d6ff 50%, #e3f0ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Nunito', sans-serif;
+            position: relative;
+        }
+
+        /* --- LAYAR AWAL (WELCOME SCREEN) --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2e1c0c 0%, #140d07 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 1s ease, visibility 1s;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #welcome-screen::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+        }
+
+        #welcome-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        #welcome-screen p {
+            font-family: 'VT323', monospace;
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+            color: #ffcd19;
+            text-shadow: 3px 3px 0px #000;
+            letter-spacing: 1px;
+            animation: fadeIn 1.2s ease;
+        }
+
+        /* Tombol bergaya tombol Minecraft modern-estetik */
+        #open-btn {
+            font-family: 'Poppins', sans-serif;
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            background-color: #4caf50;
+            border-top: 4px solid #81c784;
+            border-left: 4px solid #81c784;
+            border-bottom: 4px solid #2e7d32;
+            border-right: 4px solid #2e7d32;
+            cursor: pointer;
+            box-shadow: 0 8px 0px #1b5e20, 0 15px 20px rgba(0,0,0,0.4);
+            transition: all 0.1s ease;
+            image-rendering: pixelated;
+        }
+
+        #open-btn:hover {
+            background-color: #66bb6a;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 0px #1b5e20, 0 18px 25px rgba(0,0,0,0.55);
+        }
+
+        #open-btn:active {
+            transform: translateY(6px);
+            border-top: 4px solid #2e7d32;
+            border-left: 4px solid #2e7d32;
+            border-bottom: 4px solid #81c784;
+            border-right: 4px solid #81c784;
+            box-shadow: 0 2px 0px #1b5e20, 0 5px 10px rgba(0,0,0,0.3);
+        }
+
+        /* Loading status jika file MP3 sedang di-decode */
+        #loading-text {
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            color: #a1887f;
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* --- KARTU UCAPAN UTAMA --- */
+        .card-container {
+            max-width: 480px;
+            width: 90%;
+            background: rgba(255, 255, 255, 0.92);
+            border: 4px solid #5c3a21; /* Warna kayu cokelat Minecraft */
+            border-radius: 4px; /* Minecraft itu kotak-kotak */
+            padding: 40px 25px 30px 25px;
+            box-shadow: 0 20px 0px rgba(0, 0, 0, 0.15), 0 30px 50px rgba(0,0,0,0.15);
+            text-align: center;
+            transform: translateY(40px) scale(0.95);
+            opacity: 0;
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+            z-index: 2;
+            position: relative;
+        }
+
+        .card-container.show {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        /* Wadah untuk Kue Minecraft */
+        .cake-wrapper {
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .minecraft-cake {
+            width: 100px;
+            height: 100px;
+            image-rendering: pixelated;
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            color: #2e1c0c;
+            font-size: 1.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .name {
+            font-family: 'VT323', monospace;
+            color: #2e7d32; /* Hijau Minecraft */
+            font-size: 3.5rem;
+            margin-top: -5px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0px #e8f5e9;
+            line-height: 0.9;
+        }
+
+        .wishes {
+            color: #4e342e;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .wishes p {
+            margin-bottom: 12px;
+        }
+
+        .footer {
+            font-family: 'VT323', monospace;
+            font-size: 1.4rem;
+            color: #795548;
+            border-top: 4px dashed #d7ccc8;
+            padding-top: 15px;
+        }
+
+        /* --- ITEM ITEM MENGLAYANG (FLOATING MINECRAFT ITEMS) --- */
+        .floating-item {
+            position: absolute;
+            width: 52px;
+            height: 52px;
+            image-rendering: pixelated;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.5s ease-in;
+            z-index: 1;
+            /* Efek bayangan pixel agar item lebih tebal & kontras */
+            filter: drop-shadow(3px 3px 0px rgba(0,0,0,0.2));
+        }
+
+        /* Opacity ditebalkan menjadi 1.0 untuk kejelasan maksimal */
+        .floating-item.visible {
+            opacity: 1;
+        }
+
+        /* Animasi mengapung dengan durasi & jeda berbeda agar alami */
+        .float-1 { animation: float-around-1 8s ease-in-out infinite; top: 12%; left: 8%; }
+        .float-2 { animation: float-around-2 10s ease-in-out infinite; top: 18%; right: 8%; }
+        .float-3 { animation: float-around-3 9s ease-in-out infinite; bottom: 12%; left: 10%; }
+        .float-4 { animation: float-around-4 11s ease-in-out infinite; bottom: 18%; right: 10%; }
+        .float-5 { animation: float-around-5 12s ease-in-out infinite; top: 45%; left: 4%; }
+        .float-6 { animation: float-around-6 7s ease-in-out infinite; top: 50%; right: 4%; }
+
+        /* --- ANIMASI --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* Variasi Animasi Mengambang untuk Item Minecraft */
+        @keyframes float-around-1 {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(15deg) scale(1.05); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        @keyframes float-around-2 {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(-15deg) scale(0.95); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        @keyframes float-around-3 {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-25px) rotate(10deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        @keyframes float-around-4 {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-18px) rotate(-8deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        @keyframes float-around-5 {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-22px) rotate(12deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        @keyframes float-around-6 {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(-12deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+
+        /* Efek Partikel Jatuh Lambat */
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            top: -10px;
+            z-index: 1;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            15% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% {
+                transform: translateY(105vh) rotate(180deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsivitas Layar Kecil / HP */
+        @media (max-width: 600px) {
+            .floating-item {
+                width: 42px;
+                height: 42px;
+            }
+            .float-5, .float-6 {
+                display: none; /* Sembunyikan beberapa di layar sempit agar tidak ramai */
+            }
+            .name {
+                font-size: 2.8rem;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Layar Awal -->
+    <div id="welcome-screen">
+        <p>Ada ucapan khusus untuk anda ✨</p>
+        <button id="open-btn" onclick="bukaUcapan()">Buka Ucapan</button>
+        <div id="loading-text">Nge-load musik... Mohon tunggu sebentar ya 🛠️</div>
+    </div>
+
+    <!-- ITEM ITEM MINECRAFT SEBAGAI BACKGROUND MELAYANG (Disisipkan lewat SVG Pixel Art agar tajam) -->
+    <!-- 1. Diamond -->
+    <svg class="floating-item float-1" viewBox="0 0 16 16">
+        <path d="M7,1 h2 v2 h-2 z M5,3 h2 v2 h-2 z M9,3 h2 v2 h-2 z M3,5 h2 v2 h-2 z M11,5 h2 v2 h-2 z M1,7 h2 v2 h-2 z M13,7 h2 v2 h-2 z M3,9 h2 v2 h-2 z M11,9 h2 v2 h-2 z M5,11 h2 v2 h-2 z M9,11 h2 v2 h-2 z M7,13 h2 v2 h-2 z" fill="#4dedf4"/>
+        <path d="M7,3 h2 v2 h-2 z M5,5 h2 v2 h-2 z M9,5 h2 v2 h-2 z M3,7 h2 v2 h-2 z M11,7 h2 v2 h-2 z M5,9 h2 v2 h-2 z M9,9 h2 v2 h-2 z M7,11 h2 v2 h-2 z" fill="#1b8899"/>
+        <path d="M7,5 h2 v6 h-2 z M5,7 h6 v2 h-6 z" fill="#ffffff" opacity="0.6"/>
+    </svg>
+
+    <!-- 2. Emerald -->
+    <svg class="floating-item float-2" viewBox="0 0 16 16">
+        <path d="M5,1 h6 v2 h-6 z M3,3 h2 v2 h-2 z M11,3 h2 v2 h-2 z M1,5 h2 v6 h-2 z M13,5 h2 v6 h-2 z M3,11 h2 v2 h-2 z M11,11 h2 v2 h-2 z M5,13 h6 v2 h-6 z" fill="#107c10"/>
+        <path d="M5,3 h6 v8 h-6 z M3,5 h10 v4 h-10 z" fill="#17dd62"/>
+        <path d="M6,5 h4 v4 h-4 z" fill="#ffffff" opacity="0.5"/>
+    </svg>
+
+    <!-- 3. Heart (HP) -->
+    <svg class="floating-item float-3" viewBox="0 0 16 16">
+        <path d="M2,1 h3 v1 h-3 z M11,1 h3 v1 h-3 z M1,2 h5 v1 h-5 z M10,2 h5 v1 h-5 z M1,3 h14 v3 h-14 z M2,6 h12 v1 h-12 z M3,7 h10 v1 h-10 z M4,8 h8 v1 h-8 z M5,9 h6 v1 h-6 z M6,10 h4 v1 h-4 z M7,11 h2 v1 h-2 z" fill="#000000"/>
+        <path d="M2,2 h3 v3 h-3 z M11,2 h3 v3 h-3 z M2,5 h12 v1 h-12 z M3,6 h10 v1 h-10 z M4,7 h8 v1 h-8 z M5,8 h6 v1 h-6 z M6,9 h4 v1 h-4 z M7,10 h2 v1 h-2 z" fill="#ff2244"/>
+        <path d="M3,3 h1 v1 h-1 z M12,3 h1 v1 h-1 z" fill="#ffffff"/>
+    </svg>
+
+    <!-- 4. Golden Apple -->
+    <svg class="floating-item float-4" viewBox="0 0 16 16">
+        <path d="M7,1 h2 v2 h-2 z" fill="#5c3a21"/>
+        <path d="M5,3 h6 v2 h-6 z M3,5 h10 v1 h-10 z M2,6 h12 v5 h-12 z M3,11 h10 v1 h-10 z M5,12 h6 v1 h-6 z M6,13 h4 v1 h-4 z" fill="#ffd54f"/>
+        <path d="M4,6 h2 v2 h-2 z M8,5 h2 v1 h-2 z" fill="#ffffff" opacity="0.8"/>
+        <path d="M5,11 h6 v1 h-6 z M3,10 h1 v1 h-1 z M12,10 h1 v1 h-1 z" fill="#ffb300"/>
+    </svg>
+
+    <!-- 5. XP Orb (Bola Experience) -->
+    <svg class="floating-item float-5" viewBox="0 0 16 16">
+        <path d="M6,2 h4 v12 h-4 z M2,6 h12 v4 h-12 z M4,4 h8 v8 h-8 z" fill="#00ff00" opacity="0.4"/>
+        <path d="M6,4 h4 v8 h-4 z M4,6 h8 v4 h-8 z" fill="#7fff00"/>
+        <path d="M7,6 h2 v4 h-2 z M6,7 h4 v2 h-4 z" fill="#ffffff"/>
+    </svg>
+
+    <!-- 6. Golden Carrot -->
+    <svg class="floating-item float-6" viewBox="0 0 16 16">
+        <path d="M12,1 h3 v3 h-3 z M10,3 h2 v2 h-2 z M8,5 h2 v2 h-2 z" fill="#2e7d32"/>
+        <path d="M6,7 h2 v2 h-2 z M4,9 h2 v2 h-2 z M2,11 h2 v2 h-2 z M1,13 h2 v2 h-2 z" fill="#ffb300"/>
+        <path d="M5,8 h2 v1 h-2 z M3,10 h2 v1 h-2 z M1,12 h2 v1 h-2 z" fill="#ff8f00"/>
+        <path d="M7,6 h1 v1 h-1 z M9,4 h1 v1 h-1 z" fill="#ffd54f"/>
+    </svg>
+
+
+    <!-- Kartu Ucapan Utama -->
+    <div class="card-container" id="main-card">
+        <div class="cake-wrapper">
+            <!-- SVG Pixel Art Minecraft Cake -->
+            <svg class="minecraft-cake" viewBox="0 0 16 16">
+                <!-- Base cake body (chocolate biscuit floor) -->
+                <rect x="1" y="8" width="14" height="7" fill="#5c3a21" />
+                <!-- Inside red jam layer -->
+                <rect x="1" y="11" width="14" height="1" fill="#c62828" />
+                <!-- White icing top dripping style -->
+                <rect x="1" y="6" width="14" height="2" fill="#ffffff" />
+                <rect x="1" y="8" width="1" height="2" fill="#ffffff" />
+                <rect x="4" y="8" width="2" height="1" fill="#ffffff" />
+                <rect x="5" y="9" width="1" height="1" fill="#ffffff" />
+                <rect x="9" y="8" width="1" height="2" fill="#ffffff" />
+                <rect x="11" y="8" width="2" height="1" fill="#ffffff" />
+                <rect x="14" y="8" width="1" height="3" fill="#ffffff" />
+                <!-- Cherries on top -->
+                <rect x="2" y="5" width="2" height="1" fill="#e53935" />
+                <rect x="6" y="5" width="2" height="1" fill="#e53935" />
+                <rect x="11" y="5" width="2" height="1" fill="#e53935" />
+                <rect x="9" y="6" width="1" height="1" fill="#e53935" />
+                <!-- Candle (tambahan lilin estetik pixel) -->
+                <rect x="7" y="2" width="2" height="4" fill="#ffeb3b" />
+                <rect x="7" y="4" width="2" height="1" fill="#e53935" />
+                <!-- Fire particle -->
+                <rect x="7.5" y="0" width="1" height="2" fill="#ff9100" />
+            </svg>
+        </div>
+        
+        <h1>Selamat Ulang Tahun!</h1>
+        <div class="name">Andra Naufal Abiyu</div>
+        
+        <div class="wishes">
+            <p>Selamat Ulang Tahun, Andra! Akhirnya resmi naik level ! 🎮✨</p>
+            <p>Semoga di server dunia nyata ini, inventorymu selalu penuh hal-hal yang menyenanngkan, perjalanan mu
+            seru terus tanpa batas, dan bebas dari ngelag.</p>
+            <p>Terus semangat menjalani hal baru, mennemukan banyak diamond/netherite berharga di setiap langkahmu, dan tetap jadi laki laki yang paling tangguh!</p>
+            <p>Sehat selalu ya ! 🥂🎉</p>
+        </div>
+
+        <div class="footer">
+            [ Klik layar untuk suara bel  ]
+        </div>
+    </div>
+
+    <script>
+        let audioCtx;
+        let audioBuffer = null;
+        let musicSource = null;
+        const mp3Url = 'Haggstrom-Minecraft-C418.mp3';
+
+        // 1. Inisialisasi Audio Context sesegera mungkin
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // 2. Load & Decode MP3 menggunakan Web Audio API langsung
+        async function loadAndPlayMusic() {
+            initAudio();
+            const loadingText = document.getElementById('loading-text');
+            const openBtn = document.getElementById('open-btn');
+            
+            // Ubah tampilan tombol & beri loading status
+            openBtn.style.opacity = '0.5';
+            openBtn.disabled = true;
+            loadingText.style.display = 'block';
+
+            try {
+                // Fetch file musik MP3 yang diupload
+                const response = await fetch(mp3Url);
+                const arrayBuffer = await response.arrayBuffer();
+                
+                // Decode data audio ke buffer
+                audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+                
+                // Putar musiknya setelah selesai loading
+                playBuffer(audioBuffer);
+
+                // Lanjutkan proses buka ucapan
+                prosesBukaLayar();
+            } catch (error) {
+                console.error("Gagal meload atau mendecode file MP3:", error);
+                // Fallback tetap buka layar ucapan meskipun MP3 bermasalah
+                prosesBukaLayar();
+            }
+        }
+
+        // 3. Mainkan audio dari buffer yang sudah didecode (Looping)
+        function playBuffer(buffer) {
+            if (!audioCtx || !buffer) return;
+
+            // Jika sebelumnya sudah ada yang berputar, hentikan
+            if (musicSource) {
+                try { musicSource.stop(); } catch(e){}
+            }
+
+            musicSource = audioCtx.createBufferSource();
+            musicSource.buffer = buffer;
+            musicSource.loop = true;
+
+            // Atur Volume agar nyaman didengar (tidak terlalu keras)
+            const gainNode = audioCtx.createGain();
+            gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+
+            musicSource.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            musicSource.start(0);
+        }
+
+        // Jalankan transisi welcome screen ke kartu ucapan
+        function prosesBukaLayar() {
+            // Mainkan juga chime level up retro sebagai pelengkap pembuka
+            playLevelUpSound();
+
+            const welcomeScreen = document.getElementById('welcome-screen');
+            welcomeScreen.classList.add('hidden');
+
+            setTimeout(() => {
+                const mainCard = document.getElementById('main-card');
+                mainCard.classList.add('show');
+                
+                // Tampilkan semua item minecraft terapung
+                const floaters = document.querySelectorAll('.floating-item');
+                floaters.forEach(item => item.classList.add('visible'));
+
+                // Buat partikel jatuh
+                buatPartikelLembat();
+            }, 500);
+        }
+
+        // Triger utama saat tombol diklik
+        function bukaUcapan() {
+            playClickSound(); // Beri respon instan berupa bunyi klik retro
+            loadAndPlayMusic(); // Ambil file musik & buka ucapan secara sinkronus
+        }
+
+        /* --- SINTESIS EFEK SUARA RETRO --- */
+        // Sintesis suara klik tombol 8-bit
+        function playClickSound() {
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(450, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.12);
+            
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.12);
+        }
+
+        // Sintesis suara Level Up/Chime manis Minecraft
+        function playLevelUpSound() {
+            initAudio();
+            if (!audioCtx) return;
+
+            const playNote = (freq, delay, duration) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                
+                gain.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+                gain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + delay + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + delay + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            };
+
+            playNote(523.25, 0, 0.15);    // Note C5
+            playNote(659.25, 0.08, 0.15); // Note E5
+            playNote(783.99, 0.16, 0.2);  // Note G5
+            playNote(1046.50, 0.24, 0.35); // Note C6 (Klimaks Level Up)
+        }
+
+        // Membuat partikel kotak-kotak kecil khas Minecraft yang turun santai
+        function buatPartikelLembat() {
+            const warna = ['#ff2244', '#4dedf4', '#17dd62', '#ffd54f', '#7fff00'];
+            const jumlahPartikel = 15; 
+
+            for (let i = 0; i < jumlahPartikel; i++) {
+                const partikel = document.createElement('div');
+                partikel.classList.add('particle');
+                
+                partikel.style.left = Math.random() * 100 + 'vw';
+                partikel.style.backgroundColor = warna[Math.floor(Math.random() * warna.length)];
+                
+                const durasiJatuh = Math.random() * 6 + 8;
+                partikel.style.animationDuration = durasiJatuh + 's';
+                partikel.style.animationDelay = Math.random() * 8 + 's';
+                
+                const size = Math.random() * 5 + 4;
+                partikel.style.width = size + 'px';
+                partikel.style.height = size + 'px';
+
+                document.body.appendChild(partikel);
+            }
+        }
+
+        // Klik di mana saja di layar setelah dibuka untuk memicu suara bel chimes acak
+        document.body.addEventListener('click', () => {
+            const welcomeScreen = document.getElementById('welcome-screen');
+            if (welcomeScreen.classList.contains('hidden')) {
+                initAudio();
+                if (audioCtx) {
+                    const nadaAcak = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+                    const freq = nadaAcak[Math.floor(Math.random() * nadaAcak.length)];
+                    
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine'; // Suara bel murni yang tenang
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
